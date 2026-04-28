@@ -49,12 +49,13 @@ STM32F4Driver/
 │   └── Inc/
 │       └── task.h
 │
-├── Smartcar_Driver/Src/          # 自定义驱动
-│   ├── motor.c                   # 电机驱动 (TIM5 PWM)
-│   ├── encoder.c                 # 编码器 (TIM2/TIM3)
-│   ├── servo.c                   # 舵机驱动 (TIM4)
-│   ├── ladrc.c                   # LADRC自抗扰控制器
-│   └── pid.c                     # PID控制器 (预留)
+├── Smartcar_Driver/Src/ # 自定义驱动
+│ ├── motor.c # 电机驱动 (TIM5 PWM)
+│ ├── encoder.c # 编码器 (TIM2/TIM3)
+│ ├── servo.c # 舵机驱动 (TIM1)
+│ ├── step.c # 信号发生器 (速度环调参)
+│ ├── ladrc.c # LADRC自抗扰控制器
+│ └── pid.c # PID控制器 (预留)
 │
 └── Vofa_By_Taseny/               # VOFA通信协议
     ├── Src/
@@ -74,6 +75,40 @@ STM32F4Driver/
 | 10ms | VOFA命令解析 |
 | 20ms | JustFloat数据发送 |
 | 1000ms | LED状态指示 |
+
+### 信号发生器（调参用）
+
+step.c 模块用于产生测试信号，便于速度环调参。支持三种信号模式：
+
+| 模式 | 宏定义 | 说明 |
+|------|--------|------|
+| 阶跃 | `STEP_MODE_STEP` (3) | 目标值跳变，测试阶跃响应 |
+| 斜坡 | `STEP_MODE_RAMP` (1) | 目标值线性上升/下降 |
+| 正弦 | `STEP_MODE_SINE` (2) | 目标值正弦变化，用于频率响应测试 |
+
+**使用方法**（参考 task.c.bak_ladrc）：
+
+```c
+// 初始化（在 task_init 中）
+step_init();
+step_set_mode(STEP_MODE_RAMP);
+step_set_ramp_param(80.0f, 1000.0f, 3000.0f, 1000.0f, 3000.0f);
+// 参数：目标值80，上升1s，保持3s，下降1s，停止3s
+
+// 周期调用（在 task_10ms 中，每10ms调用一次）
+step_update();
+step_target = step_get_target();
+
+// 正弦波模式示例
+step_set_mode(STEP_MODE_SINE);
+step_set_sine_param(80.0f, 2000.0f, 0.0f);
+// 参数：幅值80，周期2s，直流偏移0
+
+// 阶跃模式示例
+step_set_mode(STEP_MODE_STEP);
+step_set_step_param(80.0f, 2000.0f, 2000.0f);
+// 参数：目标值80，高电平2s，低电平2s
+```
 
 ---
 
@@ -275,3 +310,9 @@ cmake --build --preset=Debug
 3. 电机方向已做反转处理，右轮输出取反
 4. JustFloat 数据发送周期为 20ms
 5. 主板上预留了oled，flash和陀螺仪接口，如果有需要可以自行开发
+
+---
+
+## 鸣谢
+
+本项目使用的 [Vofa_By_Taseny](./Vofa_By_Taseny/) 模块基于开源项目 [CWNU-SmartCar-Lab/vofa_uart](https://github.com/CWNU-SmartCar-Lab/vofa_uart) 修改使用。
