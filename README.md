@@ -32,6 +32,8 @@
 | 编码器 | TIM2 / TIM3 |
 | 舵机 | TIM4 CH1 |
 
+F4主板_v02.eprj2为嘉立创EDA工程文件，可以使用嘉立创直接打开。主板上预留了oled，flash和陀螺仪接口，如果有需要可以自行开发。
+
 ---
 
 ## 项目结构
@@ -262,6 +264,7 @@ cmake --build --preset=Debug
 
 # 输出: build/Debug/F411_Driver.elf
 ```
+本设计在Clion运行，如果是其他ide请自行探索烧录方法
 
 ---
 
@@ -271,3 +274,4 @@ cmake --build --preset=Debug
 2. LADRC 参数调优可通过 VOFA 实时修改，观察通道5-8的数据变化
 3. 电机方向已做反转处理，右轮输出取反
 4. JustFloat 数据发送周期为 20ms
+5. 主板上预留了oled，flash和陀螺仪接口，如果有需要可以自行开发
